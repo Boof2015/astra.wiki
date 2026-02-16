@@ -99,8 +99,6 @@ Astra pre-buffers the next track for seamless transitions. No gaps between track
 | Toggle Shuffle | **S** |
 | Toggle Repeat | **R** |
 
-(Coming in a future update)
-
 ## Tips
 
 **Shuffle + Repeat All for endless listening** - Astra re-shuffles at the end of each cycle, so you won't hear the same order twice.
