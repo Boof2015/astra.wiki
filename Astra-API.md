@@ -1,67 +1,64 @@
 # Astra Local Integration API
 
-This API lets local tools (for example, a VS Code extension) read Astra's current playback state and optionally send basic transport commands.
+The Local Integration API lets local tools (for example, a VS Code extension) read Astra playback state and optionally send basic transport commands.
 
-It is designed to be local-only, explicit opt-in, and minimal.
+## Scope
 
-## What this API is for
+What this API is for:
+- Read now-playing state
+- Subscribe to now-playing updates in real time
+- Optionally send basic controls
 
-- Showing "Now Playing" inside another app
-- Reacting to playback changes in real time
-- Optionally sending basic playback controls (`play`, `pause`, `next`, `previous`)
-
-## What this API is not
-
-- Not a remote/network API
+What this API is not:
+- Not a remote/public API
 - Not an in-app plugin framework
-- Not a full library or file browser API
-- Not a write API for Astra data/settings
+- Not a general library/file-management API
 
 ## Security model
 
 - Disabled by default
-- Listens on loopback only: `127.0.0.1`
-- Requires a bearer token on every endpoint
-- No raw file paths in payloads
+- Loopback only (`127.0.0.1`)
+- Bearer token required on all endpoints
+- No raw file paths in API payloads
 - No artwork payload in v1
-- Controls are disabled unless separately enabled
+- Controls require a separate toggle
 
-## Enable it in Astra
+## Enable in Astra
 
 1. Open `Settings -> Integrations -> Local API`
 2. Enable `Local Integration API`
 3. Copy:
    - `Local API Endpoint` (for example `http://127.0.0.1:38401`)
    - `Local API Key`
-4. If needed, enable `External Playback Controls`
+4. Optional: enable `External Playback Controls` if you want `POST /v1/control`
 
-Top bar indicator:
+Top bar status:
 - `API` = API active
-- `API+CTL` = API active and controls enabled
+- `API+CTL` = API active with controls enabled
 
-## Base URL and auth
+## Base URL and authentication
 
-- Default base URL: `http://127.0.0.1:38401`
+- Default endpoint: `http://127.0.0.1:38401`
 - Port is user-editable in settings
-- Auth header (required):
+- Send this header on every request:
 
 ```http
 Authorization: Bearer <your_api_key>
 ```
 
-## Endpoint summary
+## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/v1/now-playing` | Read latest now-playing snapshot |
-| `GET` | `/v1/events` | Subscribe to real-time now-playing updates (SSE) |
-| `POST` | `/v1/control` | Send optional transport controls |
+| `GET` | `/v1/now-playing` | Read the latest now-playing snapshot |
+| `GET` | `/v1/events` | Subscribe to now-playing updates via SSE |
+| `POST` | `/v1/control` | Send optional playback control commands |
 
-## `GET /v1/now-playing`
+## GET /v1/now-playing
 
-Returns the latest snapshot as JSON.
+Returns the latest playback snapshot as JSON.
 
-### Example request
+### Example
 
 ```bash
 curl -s \
@@ -77,43 +74,41 @@ curl -s \
   "currentTime": 42.13,
   "duration": 218.56,
   "queueLength": 37,
-  "outputDeviceLabel": "MacBook Pro Speakers",
-  "visualizerLineColor": "#38bdf8",
+  "outputDeviceLabel": "output device name",
+  "visualizerLineColor": "#000000",
   "currentTrack": {
     "id": "12345",
-    "title": "Running Up That Hill",
-    "artist": "Kate Bush",
-    "album": "Hounds of Love",
+    "title": "song name",
+    "artist": "artist name",
+    "album": "album name",
     "isFavorite": false
   },
   "updatedAt": 1730000000000
 }
 ```
 
-### Field reference
+### Fields
 
-- `playbackState`: one of `stopped | playing | paused | loading`
-- `currentTime`: seconds (number)
-- `duration`: seconds (number)
-- `queueLength`: queued track count (integer)
+- `playbackState`: `stopped | playing | paused | loading`
+- `currentTime`: seconds
+- `duration`: seconds
+- `queueLength`: integer count
 - `outputDeviceLabel`: string or `null`
-- `visualizerLineColor`: current accent/line color (hex string)
+- `visualizerLineColor`: hex-like color string
 - `currentTrack`: object or `null`
   - `id`, `title`, `artist`, `album`, `isFavorite`
-- `updatedAt`: Unix timestamp in milliseconds
+- `updatedAt`: Unix timestamp (ms)
 
-When nothing is playing, `currentTrack` is `null`, and playback fields reflect an idle state.
+## GET /v1/events (SSE)
 
-## `GET /v1/events` (SSE)
-
-Streams real-time updates as Server-Sent Events.
+Server-Sent Events stream for real-time updates.
 
 - Event name: `now-playing`
-- Data: same JSON shape as `GET /v1/now-playing`
-- Sends an initial snapshot immediately after connect
-- Heartbeat comments are sent periodically to keep the stream alive
+- Data payload: same schema as `GET /v1/now-playing`
+- Sends an initial snapshot immediately on connect
+- Sends periodic heartbeat comments
 
-### Example request
+### Example
 
 ```bash
 curl -N \
@@ -121,18 +116,18 @@ curl -N \
   "$BASE/v1/events"
 ```
 
-You will see lines in this format:
+Example stream shape:
 
 ```text
 event: now-playing
 data: {...json...}
 ```
 
-## `POST /v1/control`
+## POST /v1/control
 
-Sends an optional transport command.
+Sends optional playback commands.
 
-This endpoint is only available when `External Playback Controls` is enabled in Astra settings.
+Requires `External Playback Controls` to be enabled in Astra settings.
 
 ### Request body
 
@@ -140,58 +135,58 @@ This endpoint is only available when `External Playback Controls` is enabled in 
 { "command": "play" }
 ```
 
-Valid commands:
+### Valid commands
 
 - `play`
 - `pause`
 - `next`
 - `previous`
+- `toggle-favorite` (toggles favorite state for the current track)
 
-### Example request
+### Example
 
 ```bash
 curl -s -X POST \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"command":"next"}' \
+  -d '{"command":"toggle-favorite"}' \
   "$BASE/v1/control"
 ```
 
 ### Success response
 
 ```json
-{ "ok": true, "command": "next" }
+{ "ok": true, "command": "toggle-favorite" }
 ```
 
-## Error handling
+Notes:
+- `toggle-favorite` does not accept a path or track ID.
+- If no current track is loaded, request is accepted but no favorite state changes.
 
-Common responses:
+## Error responses
 
-- `401 Unauthorized`
-  - Missing/invalid bearer token
-- `403 Forbidden`
-  - Controls endpoint called while controls are disabled
-- `404 Not found`
-  - Wrong path
-- `413 Request body too large`
-  - Control request body exceeded limit
-- `429 Control rate limit exceeded`
-  - Too many control requests in a short window
-- `503 Too many active stream clients`
-  - SSE client limit reached
+Common status codes:
 
-Errors are returned as JSON:
+- `401 Unauthorized`: missing/invalid token
+- `403 Forbidden`: controls are disabled (control endpoint)
+- `404 Not found`: invalid path
+- `413 Request body too large`: control payload too large
+- `429 Control rate limit exceeded`: too many control requests
+- `503 Too many active stream clients`: SSE client cap reached
+
+Error body format:
 
 ```json
 { "error": "Unauthorized" }
 ```
 
-## Practical limits
+## Limits
 
-- SSE client cap: `8` concurrent clients
-- Control rate limit: `120` requests per minute
+- SSE client limit: `8`
+- Control rate limit: `120` requests/minute
+- Control request body max: `1024` bytes
 
-## Quick test script
+## Quick test
 
 ```bash
 BASE="http://127.0.0.1:38401"
@@ -201,22 +196,22 @@ echo "Now playing:"
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/v1/now-playing"
 echo
 
-echo "Try controls (requires controls enabled):"
+echo "Toggle favorite (controls must be enabled):"
 curl -s -X POST \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"command":"play"}' \
+  -d '{"command":"toggle-favorite"}' \
   "$BASE/v1/control"
 echo
 ```
 
 ## Notes for extension authors
 
-- This API does not expose a discovery endpoint by design.
-  - Your extension should let the user provide endpoint + API key.
-- Keep credentials in secure extension storage.
-- Reconnect logic should handle:
-  - Astra closed/reopened
+- There is no unauthenticated discovery endpoint by design.
+- Let users provide endpoint + key manually.
+- Store credentials in secure extension storage.
+- Handle reconnection for:
+  - Astra restart
   - Port changes
   - Key regeneration
-- Prefer SSE for live UI, and `GET /v1/now-playing` for startup/resync.
+- Use `GET /v1/now-playing` for initial sync and `/v1/events` for live updates.
