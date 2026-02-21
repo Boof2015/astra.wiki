@@ -7,6 +7,7 @@ The Local Integration API lets local tools (for example, a VS Code extension) re
 What this API is for:
 - Read now-playing state
 - Subscribe to now-playing updates in real time
+- Fetch current track artwork
 - Optionally send basic controls
 
 What this API is not:
@@ -20,7 +21,7 @@ What this API is not:
 - Loopback only (`127.0.0.1`)
 - Bearer token required on all endpoints
 - No raw file paths in API payloads
-- No artwork payload in v1
+- Artwork is served through an authenticated endpoint (not inline base64)
 - Controls require a separate toggle
 
 ## Enable in Astra
@@ -52,6 +53,7 @@ Authorization: Bearer <your_api_key>
 |---|---|---|
 | `GET` | `/v1/now-playing` | Read the latest now-playing snapshot |
 | `GET` | `/v1/events` | Subscribe to now-playing updates via SSE |
+| `GET` | `/v1/artwork/current` | Fetch current-track cover art bytes |
 | `POST` | `/v1/control` | Send optional playback control commands |
 
 ## GET /v1/now-playing
@@ -74,14 +76,15 @@ curl -s \
   "currentTime": 42.13,
   "duration": 218.56,
   "queueLength": 37,
-  "outputDeviceLabel": "output device name",
-  "visualizerLineColor": "#000000",
+  "outputDeviceLabel": "MacBook Pro Speakers",
+  "visualizerLineColor": "#38bdf8",
   "currentTrack": {
     "id": "12345",
-    "title": "song name",
-    "artist": "artist name",
-    "album": "album name",
-    "isFavorite": false
+    "title": "Running Up That Hill",
+    "artist": "Kate Bush",
+    "album": "Hounds of Love",
+    "isFavorite": false,
+    "artworkUrl": "http://127.0.0.1:38401/v1/artwork/current?trackId=12345"
   },
   "updatedAt": 1730000000000
 }
@@ -96,7 +99,8 @@ curl -s \
 - `outputDeviceLabel`: string or `null`
 - `visualizerLineColor`: hex-like color string
 - `currentTrack`: object or `null`
-  - `id`, `title`, `artist`, `album`, `isFavorite`
+  - `id`, `title`, `artist`, `album`, `isFavorite`, `artworkUrl`
+  - `artworkUrl` is `null` if no artwork is available for the current track
 - `updatedAt`: Unix timestamp (ms)
 
 ## GET /v1/events (SSE)
@@ -122,6 +126,31 @@ Example stream shape:
 event: now-playing
 data: {...json...}
 ```
+
+## GET /v1/artwork/current
+
+Returns current track artwork as image bytes.
+
+Query parameter:
+
+- `trackId` (optional): if provided and does not match the current track ID, returns `404`.
+
+### Example
+
+```bash
+curl -s \
+  -H "Authorization: Bearer $TOKEN" \
+  "$BASE/v1/artwork/current" \
+  --output cover.bin
+```
+
+If your `/v1/now-playing` response includes `currentTrack.artworkUrl`, prefer using that URL directly.
+
+Response behavior:
+
+- `200 OK` with image bytes (`Content-Type` set to the image mime type)
+- `401 Unauthorized` if token is missing/invalid
+- `404 Not found` if artwork is unavailable or `trackId` mismatches current track
 
 ## POST /v1/control
 
@@ -169,7 +198,7 @@ Common status codes:
 
 - `401 Unauthorized`: missing/invalid token
 - `403 Forbidden`: controls are disabled (control endpoint)
-- `404 Not found`: invalid path
+- `404 Not found`: invalid path, artwork unavailable, or `trackId` mismatch
 - `413 Request body too large`: control payload too large
 - `429 Control rate limit exceeded`: too many control requests
 - `503 Too many active stream clients`: SSE client cap reached
@@ -185,6 +214,7 @@ Error body format:
 - SSE client limit: `8`
 - Control rate limit: `120` requests/minute
 - Control request body max: `1024` bytes
+- Max accepted embedded artwork size for exposure: `8 MiB`
 
 ## Quick test
 
@@ -195,6 +225,10 @@ TOKEN="paste_key_here"
 echo "Now playing:"
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/v1/now-playing"
 echo
+
+echo "Cover art:"
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/v1/artwork/current" --output cover.bin
+echo "Wrote cover.bin"
 
 echo "Toggle favorite (controls must be enabled):"
 curl -s -X POST \
@@ -215,3 +249,4 @@ echo
   - Port changes
   - Key regeneration
 - Use `GET /v1/now-playing` for initial sync and `/v1/events` for live updates.
+- If `currentTrack.artworkUrl` is present, fetch it with the same bearer token.
