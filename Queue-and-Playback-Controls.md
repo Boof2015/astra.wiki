@@ -89,15 +89,18 @@ Astra pre-buffers the next track for seamless transitions. No gaps between track
 | Action | Shortcut |
 |--------|----------|
 | Play/Pause | **Spacebar** |
-| Next Track | **→** or **N** |
-| Previous Track | **←** or **P** |
-| Seek Forward | **Shift + →** |
-| Seek Backward | **Shift + ←** |
+| Next Track | **Shift + →** or **N** |
+| Previous Track | **Shift + ←** or **P** |
+| Seek Forward | **→** |
+| Seek Backward | **←** |
 | Volume Up | **↑** |
 | Volume Down | **↓** |
 | Mute | **M** |
 | Toggle Shuffle | **S** |
 | Toggle Repeat | **R** |
+| Jump to search | **/** |
+| Jump to currently playing track | **J** |
+| Global search | **CTRL + K** or **CMD + K** |
 
 ## Tips
 
