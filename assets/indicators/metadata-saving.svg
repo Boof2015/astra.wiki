@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="80" height="80">
+  <style>
+  @keyframes pulseSoft {
+    0%   { opacity: 0.05; }
+    20%  { opacity: 1;    }
+    55%  { opacity: 0.18; }
+    100% { opacity: 0.05; }
+  }
+  @keyframes bitDecode {
+    0%, 100% { opacity: 0.04; }
+    14%      { opacity: 0.12; }
+    30%      { opacity: 0.78; }
+    48%      { opacity: 0.3;  }
+    72%      { opacity: 0.09; }
+  }
+  @keyframes fillUp {
+    0%   { opacity: 0.05; }
+    55%  { opacity: 1;    }
+    85%  { opacity: 1;    }
+    100% { opacity: 0.05; }
+  }
+  @keyframes tripleTapSoft {
+    0%, 100% { opacity: 0;    }
+    15%      { opacity: 0.85; }
+    25%      { opacity: 0.18; }
+    40%      { opacity: 0.85; }
+    50%      { opacity: 0.18; }
+    65%      { opacity: 0.85; }
+    80%      { opacity: 0.05; }
+  }
+  @keyframes tripleTapSharp {
+    0%, 100% { opacity: 0;    }
+    10%      { opacity: 1;    }
+    20%      { opacity: 0.05; }
+    35%      { opacity: 1;    }
+    45%      { opacity: 0.05; }
+    60%      { opacity: 1;    }
+    70%      { opacity: 0.05; }
+  }
+</style>
+  <rect width="56" height="56" rx="6" fill="#16161f"/>
+  <circle cx="6" cy="6" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="17" cy="6" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="28" cy="6" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="39" cy="6" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="50" cy="6" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="6" cy="17" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="17" cy="17" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="28" cy="17" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="39" cy="17" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="50" cy="17" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="6" cy="28" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="17" cy="28" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="28" cy="28" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="39" cy="28" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="50" cy="28" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="6" cy="39" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="17" cy="39" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="28" cy="39" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="39" cy="39" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="50" cy="39" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="6" cy="50" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="17" cy="50" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="28" cy="50" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="39" cy="50" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="50" cy="50" r="2.4" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="6" cy="6" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:0ms"/>
+  <circle cx="17" cy="6" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:130ms"/>
+  <circle cx="28" cy="6" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:260ms"/>
+  <circle cx="39" cy="6" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:390ms"/>
+  <circle cx="50" cy="6" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:520ms"/>
+  <circle cx="6" cy="17" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:0ms"/>
+  <circle cx="17" cy="17" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:130ms"/>
+  <circle cx="28" cy="17" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:260ms"/>
+  <circle cx="39" cy="17" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:390ms"/>
+  <circle cx="50" cy="17" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:520ms"/>
+  <circle cx="6" cy="28" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:0ms"/>
+  <circle cx="17" cy="28" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:130ms"/>
+  <circle cx="28" cy="28" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:260ms"/>
+  <circle cx="39" cy="28" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:390ms"/>
+  <circle cx="50" cy="28" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:520ms"/>
+  <circle cx="6" cy="39" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:0ms"/>
+  <circle cx="17" cy="39" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:130ms"/>
+  <circle cx="28" cy="39" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:260ms"/>
+  <circle cx="39" cy="39" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:390ms"/>
+  <circle cx="50" cy="39" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:520ms"/>
+  <circle cx="6" cy="50" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:0ms"/>
+  <circle cx="17" cy="50" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:130ms"/>
+  <circle cx="28" cy="50" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:260ms"/>
+  <circle cx="39" cy="50" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:390ms"/>
+  <circle cx="50" cy="50" r="3.1" fill="#a78bfa" opacity="0" style="animation:fillUp 1200ms ease-out infinite both;animation-delay:520ms"/>
+</svg>
