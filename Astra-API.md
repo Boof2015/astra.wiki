@@ -20,8 +20,8 @@ What this API is not:
 - Disabled by default
 - Loopback only (`127.0.0.1`)
 - Bearer token required on all endpoints
-- No raw file paths in API payloads
-- Artwork is served through an authenticated endpoint (not inline base64)
+- Track IDs are opaque and may include local path-like values; do not display them directly
+- Artwork is served through an authenticated endpoint by default, with optional inline artwork on now-playing snapshots
 - Controls require a separate toggle
 
 ## Enable in Astra
@@ -60,6 +60,10 @@ Authorization: Bearer <your_api_key>
 
 Returns the latest playback snapshot as JSON.
 
+Query parameters:
+
+- `inlineArtwork=1` (optional): include `currentTrack.artworkDataUrl` as a data URL when artwork is available. Without this, use `currentTrack.artworkUrl`.
+
 ### Example
 
 ```bash
@@ -79,12 +83,15 @@ curl -s \
   "outputDeviceLabel": "MacBook Pro Speakers",
   "visualizerLineColor": "#38bdf8",
   "currentTrack": {
-    "id": "12345",
-    "title": "Running Up That Hill",
-    "artist": "Kate Bush",
-    "album": "Hounds of Love",
+    "id": "E:\\Music\\Jamule & Chilla - 13.mp3",
+    "title": "13",
+    "artist": "Jamule & Chilla",
+    "artists": ["Jamule", "Chilla"],
+    "album": "13",
+    "albumArtists": ["Jamule", "Chilla"],
     "isFavorite": false,
-    "artworkUrl": "http://127.0.0.1:38401/v1/artwork/current?trackId=12345"
+    "artworkUrl": "http://127.0.0.1:38401/v1/artwork/current?trackId=E%3A%5CMusic%5CJamule%20%26%20Chilla%20-%2013.mp3",
+    "artworkDataUrl": null
   },
   "updatedAt": 1730000000000
 }
@@ -99,8 +106,15 @@ curl -s \
 - `outputDeviceLabel`: string or `null`
 - `visualizerLineColor`: hex-like color string
 - `currentTrack`: object or `null`
-  - `id`, `title`, `artist`, `album`, `isFavorite`, `artworkUrl`
-  - `artworkUrl` is `null` if no artwork is available for the current track
+  - `id`: opaque track identifier. It may contain a local path-like value; clients should treat it as an identifier, not display text.
+  - `title`: track title string
+  - `artist`: backward-compatible display artist string. For parsed multi-value tags, Astra joins names with its normal display format, for example `Jamule & Chilla`.
+  - `artists`: array of contributing artist names from parsed multi-value tags. Always present when `currentTrack` is present; falls back to `[artist]` when no parsed array is available.
+  - `album`: album title string
+  - `albumArtists`: array of parsed album artist names. Always present when `currentTrack` is present; may be empty when album artist data is unavailable.
+  - `isFavorite`: boolean favorite state
+  - `artworkUrl`: authenticated URL for current-track artwork, or `null` if no artwork is available
+  - `artworkDataUrl`: artwork as a data URL when `inlineArtwork=1` is requested and artwork is available; otherwise `null`
 - `updatedAt`: Unix timestamp (ms)
 
 ## GET /v1/events (SSE)
@@ -249,4 +263,5 @@ echo
   - Port changes
   - Key regeneration
 - Use `GET /v1/now-playing` for initial sync and `/v1/events` for live updates.
-- If `currentTrack.artworkUrl` is present, fetch it with the same bearer token.
+- If `currentTrack.artworkUrl` is present, fetch it with the same bearer token. Use `inlineArtwork=1` only when a client explicitly needs embedded artwork data.
+- For scrobbling and ListenBrainz-style integrations, prefer `currentTrack.artists` over splitting `currentTrack.artist`.
