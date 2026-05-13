@@ -30,6 +30,10 @@ Album art is pulled from embedded tags in your files. Astra caches it locally so
 
 Type in the search bar to filter by song title, artist, or album name.
 
+## Playlist Import
+
+Astra can import playlists from CSV and common playlist file formats. For CSV files, use `path,title,artist,album` when possible so Astra can match by file path first and fall back to metadata when needed. See [Playlist Import](Playlist-Import) for the full CSV column list and matching behavior.
+
 ## Rescanning
 
 Settings > Library > Rescan Library

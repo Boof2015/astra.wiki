@@ -19,6 +19,7 @@ Astra handles playback of various audio formats with support for gapless playbac
 ### Usage Guides
 
 - **Managing Your Music Library** - How Astra indexes and organizes audio files
+- **[Playlist Import](Playlist-Import)** - Importing CSV and common playlist files
 - **Multichannel Audio** - Working with stereo, 5.1, 7.1, and Atmos content
 - **Bluetooth Calibration** - Compensating for Bluetooth latency in visualizers
 - **Equalizer** - Using the EQ and importing AutoEQ profiles
