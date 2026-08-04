@@ -1,310 +1,171 @@
 # Troubleshooting
 
-Common issues and how to fix them.
+Start with the status Astra is already showing. A disabled control, source-card error, scan report, native output status, or Parallax node state is usually more useful than a generic restart.
 
-## Playback Problems
+For any problem:
 
-### No Audio / Won't Play
+1. Note the action that failed and the exact message Astra displayed.
+2. Try the same action with one simple, known-good local track.
+3. Check **Settings > Info** for your Astra version and **Check Now** for an update.
+4. Quit Astra completely and open it again if a device or service appears stuck.
+5. Use a targeted reset only after recording your current settings. Danger Zone explains what each reset preserves.
 
-**Problem:** You press play but no sound comes out.
+## A local track is missing
 
-**Try this:**
+1. Open **Settings > Library > Manage Folders** and confirm its parent folder is mapped, visible, and not excluded.
+2. Run **Scan for Changes**. Wait for the scan overlay to finish and read **Scan Errors**.
+3. Confirm the file still exists and that your user account can read it. Reconnect removable or network storage.
+4. Run **Force Rescan All** after changing tags or artwork when a normal change scan does not pick it up.
+5. For a suspicious file, enable and run a Quick [Library Integrity Check](Library-Integrity-Scanner).
 
-1. **Check volume**
-   - Astra's volume slider
-   - System volume
-   - Output device volume (if you have an audio interface)
+Astra removes only index entries when you unmap a folder; it does not delete the music on disk. See [Managing Your Music Library](Managing-your-music-library).
 
-2. **Check output device**
-   - Settings > Audio Output
-   - Make sure the right device is selected
-   - Try switching to a different output
+## Metadata or artwork is wrong
 
-3. **Restart Astra**
-   - Close completely and reopen
-   - This will reset the audio engine
+- Open the metadata editor to see whether Astra is using a virtual database override or the file's tags.
+- Save a virtual correction for Astra-only organization, or write file tags when the change should travel with the audio file.
+- Check for embedded art and recognized folder images, then rescan.
+- Use **Force Rescan All** when the file timestamp did not change or cached derived metadata needs rebuilding.
 
-4. **Check the file**
-   - Try playing a different track
-   - If the file won't play after Astra attempts conversion, it might be corrupted
+If a Discord cover is wrong while Astra's own artwork is correct, reset the separate Discord internet-lookup cache under **Settings > Danger Zone**. See [Discord Rich Presence](Discord-Rich-Presence#cover-art).
 
-**Note:** Astra automatically converts formats it can't decode directly. If a file still won't play after conversion attempts, the file itself is likely damaged. Astra will try very hard to play your files if it's not natively supported. Please report formats that don't work.
+## Playback starts but there is no sound
 
-### Audio Stuttering / Crackling
+1. Check Astra's volume and mute state, the operating-system volume, and any interface or receiver volume.
+2. Open **Settings > Audio Output** and select the intended device.
+3. Switch to **Standard** playback for the broadest compatibility.
+4. Try another local stereo file to separate a file problem from an output problem.
+5. If this computer is a Parallax receiver, playback is controlled by its host; check the Parallax connection and enabled-node state.
 
-**Problem:** Audio plays but skips, crackles, or cuts out.
+For exclusive output failures, use the format dialog and **Copy Native Audio Report** rather than assuming silence is bit-perfect playback. See [Audio Output and Bit-Perfect Playback](Audio-Output-and-Bit-Perfect-Playback).
 
-**Try this:**
+## Exclusive or bit-perfect playback fails
 
-1. **Close other programs**
-   - Free up CPU and RAM
-   - Especially close other audio apps
+Exclusive playback deliberately refuses an incompatible format instead of silently resampling or falling back.
 
-2. **Check if files are on a network drive**
-   - Network/remote files can stutter
-   - Copy to local drive if possible
+- Confirm that **Exclusive reserved**, **Stream initialized**, and **Bit-perfect active** all say **Yes** during playback.
+- Check the selected device's accepted formats against the current track.
+- Close other applications that may already hold exclusive access.
+- On Linux, select a direct ALSA hardware device rather than the shared default route.
+- Switch to Standard for remote tracks, Eclipsa/IAMF, DSP, Bluetooth, Parallax, or when compatibility matters more than a native path.
 
-3. **Disable heavy features**
-   - Turn off visualizer if running
-   - Turn off spectrum analyzer
-   - Turn off EQ if you don't need it
+## Playback stutters, crackles, or uses too much CPU
 
-### Gapless Playback Has Gaps
+- Try a local file. A remote stream can expose network buffering that is unrelated to decoding or output.
+- Pause the analyzer under **Settings > Analyzer**. If that helps, reduce the number of visible scopes, use smaller FFT sizes, disable multiband modes, or reduce scope widths.
+- Stop a Deep integrity scan or large library/remote sync and retry after it finishes.
+- Temporarily disable EQ, spatial rendering, and ambient upmix to isolate the expensive stage.
+- Confirm the output device and channel layout; a driver repeatedly opening an unavailable format can look like a playback problem.
 
-**Problem:** Silence or clicks between tracks that should flow seamlessly.
+The [Audio Pipeline Shelf](Audio-Pipeline-Shelf) shows which processing stages are active, while [Visualizers](Visualizers#performance-and-troubleshooting) explains the practical analyzer tradeoffs.
 
-**Try this:**
+## The queue behaves unexpectedly
 
-1. **Check the files**
-   - Some MP3s have encoding padding that creates gaps
-   - FLAC and WAV are naturally gapless
-   - Try re-encoding MP3s with LAME encoder if needed
-   - The song may just have silence at the end of it
+- New playback contexts keep tracks you manually queued. Clear the queue if you want a completely fresh context.
+- **Play Next** inserts at the front of Up Next; **Add to Queue** appends.
+- Shuffle changes upcoming order, and manual reordering remains authoritative.
+- Previous restarts the current track after three seconds; press it near the beginning to go to queue history.
+- Offline remote entries remain visible but are skipped when Astra advances.
 
----
+See [Queue and Playback Controls](Queue-and-Playback-Controls) for the complete model.
 
-## Library & Files
+## A remote library will not connect or play
 
-### Files Not Showing Up
+Read the error on its source card, then check the server URL, credentials, server availability, and TLS certificate. Use manual server-type selection if Astra cannot auto-detect Jellyfin versus Subsonic/Navidrome.
 
-**Problem:** Added a folder but files don't appear in library.
+Metadata can remain indexed while the server is unreachable. Enable the source and sync again; this is why an item can appear in the library but still be unavailable for playback. See [Remote Libraries](Remote-Libraries#troubleshooting).
 
-**Try this:**
+## Phone Remote cannot reach Astra
 
-1. **Wait for scan to finish**
-   - Large folders take time
-   - Check for a scanning indicator in the UI
+- Put both devices on the same normal LAN; guest Wi-Fi and client isolation often block peers.
+- Choose the LAN address that belongs to the phone's network.
+- Refresh an expired two-minute pairing ticket.
+- Change the Phone Remote port if Astra reports that it is unavailable.
+- For the browser controller, compare the private-certificate fingerprint before accepting the browser warning.
+- Open Astra Mobile when Library Sync says **Waiting for phone…**.
 
-2. **Check file permissions**
-   - Make sure Astra can read the folder
-   - Try opening the folder in your file manager
-   - Astra will warn you if it doesn't have proper permissions for a directory, or if a directory is missing
+Do not try to reach the Local API's `127.0.0.1` endpoint from a phone. See [Phone Remote and Library Sync](Phone-Remote-and-Library-Sync).
 
-3. **Rescan the library**
-   - Settings > Library > Rescan
-   - Forces a fresh scan
+## A Parallax node disappears
 
-4. **Try removing and re-adding the folder**
-   - Settings > Library > Remove folder
-   - Then add it again
+Check the quick causes first:
 
-### Wrong or Missing Metadata
+- host and receiver are no longer on the same reachable LAN;
+- Astra or the receiving computer went to sleep;
+- the receiver role, Parallax experiment, or Standard playback path was turned off;
+- a firewall or VPN began blocking discovery or the configured port;
+- the receiver's address changed and automatic discovery cannot see the new one;
+- the host forgot the receiver, or the receiver cleared its pairing.
 
-**Problem:** Song titles show as filenames, artist/album info is missing or wrong.
+The host's saved node name and the receiver's network identity are separate. A rename does not fix reachability. See [Parallax](Parallax#a-paired-speaker-keeps-going-offline-or-disappearing).
 
-**Try this:**
+## Lyrics are missing or mistimed
 
-1. **Check the file's tags**
-   - Use a tag editor (like Mp3tag or MusicBrainz Picard)
-   - Some files just don't have tags embedded
+- Confirm online lookup is enabled if the file has no manual or embedded lyrics.
+- Search results depend on usable title, artist, album, and duration metadata.
+- Try an imported local `.lrc`/`.xlrc` file when no online match exists.
+- Use a positive offset when lyrics appear too early and a negative offset when they appear too late.
+- Reopen a lyrics popout if it was left on a disconnected display.
 
-2. **Re-tag the files**
-   - Add proper ID3 tags (for MP3) or Vorbis comments (for FLAC)
-   - Save as UTF-8 to avoid encoding issues
+See [Lyrics](Lyrics#troubleshooting) for source and timing details.
 
-3. **Rescan after fixing tags**
-   - Settings > Library > Rescan
-   - Astra will re-read the metadata
+## A shortcut or controller does not work
 
-### No Album Art
+- Click outside text fields; Astra leaves ordinary typing to the active editor.
+- Check both shortcut slots and resolve any conflict shown in **Settings > Keybinds**.
+- Global shortcuts are keyboard-only and may be reserved by the operating system or another application.
+- For a controller, enable the experiment, use a standard mapped gamepad, focus Astra, and press a button so it becomes the active controller.
 
-**Problem:** Album art doesn't show.
+See [Keyboard and Controller Controls](Keyboard-and-Controller-Controls#controller-troubleshooting).
 
-**Try this:**
+## A visualizer is blank or frozen
 
-1. **Embed art in the files**
-   - Use a tag editor to add album art
-   - JPEG or PNG, 500x500 to 1000x1000 pixels works best
+1. Confirm a track is playing and **Settings > Analyzer > Visualizer** says **Running**.
+2. Restore the scope from the stash if it was hidden, or use **Recall** if it was popped out.
+3. Try the scope's reset/default controls or a new analyzer profile.
+4. Reduce expensive settings and retry.
+5. Restart Astra if a removed display or graphics-device change left a popout off-screen.
 
-2. **Don't make images too big**
-   - Very large images (over 5 MB) may fail
-   - Resize to reasonable dimensions
+For what each of the seven scopes needs and displays, see [Visualizers](Visualizers).
 
-3. **Rescan**
-   - Settings > Library > Rescan
-   - Astra will re-extract artwork
+## Settings appear wrong after a move or reset
 
----
+Settings Transfer replaces only the categories selected during import. It does not move library folders, servers, secrets, output-device choices, or device assignments. Reconfigure those on the receiving computer.
 
-## Performance Issues
+Danger Zone is divided into safe preference resets and destructive library resets. Read the confirmation carefully.
 
-### Slow or Laggy UI
+| Safe reset | What it changes |
+| --- | --- |
+| **Reset Theme** | Restores the default theme and accent. |
+| **Reset Audio Settings** | Clears the chosen output, routing, delay and calibration profiles, and saved volume. |
+| **Reset Integrations** | Disables Discord, scrobbling, online lyrics lookup, and the Local API, then clears their preferences. |
+| **Reset Discord Cover Art Cache** | Forgets saved artwork lookup successes and failures so Discord can look again. |
+| **Reset EQ Presets** | Removes custom presets and restores the default EQ curve. |
+| **Reset All Settings** | Resets theme, audio, integrations, EQ, and visualizer preferences while keeping library data and mapped folders. |
 
-**Problem:** Interface is sluggish, clicks are delayed, scrolling is choppy.
+| Destructive reset | What it removes |
+| --- | --- |
+| **Reset Track Ratings** | Deletes every star rating. Favorites, playlists, and other library data remain. |
+| **Clear Listening History** | Deletes detailed Stats sessions, listening time, rankings, and the Stats baseline. Play counts, recents, last-played values, and dynamic-playlist behavior remain. |
+| **Reset Mapped Folders** | Removes folder mappings, indexed tracks, favorites, and recent-play data while preserving playlists. It does not delete the music files. |
+| **Factory Reset** | Removes all settings and all library-side data, including playlists, then reloads Astra. |
 
-**Try this:**
+Destructive resets require a typed confirmation, and folder or factory resets are unavailable during a library scan.
 
-1. **Turn off heavy features**
-   - Disable visualizer
-   - Disable spectrum analyzer
-   - These use a lot of CPU/GPU
+Export portable data first when recovery may matter. See [Settings Transfer](Settings-Transfer).
 
-2. **Restart Astra**
-   - Long-running sessions can accumulate issues
-   - Fresh start often helps
+## Report a problem
 
-3. **Close other apps**
-   - Free up system resources
-   - Check Task Manager / Activity Monitor for hogs
+Include:
 
-4. **Large library?**
-   - 100k+ tracks can slow things down. Theoretically, this shouldn't be an issue, but I don't have that many songs, so it is untested.
-   - Use search/filters instead of scrolling through everything
+- the Astra version and build shown under **Settings > Info**;
+- operating system and output device, when relevant;
+- whether the track was local, Jellyfin/Subsonic, IAMF/Eclipsa, or Parallax;
+- exact steps to reproduce the behavior;
+- the complete user-visible error and a screenshot when layout matters;
+- a copied Native Audio Report for exclusive-output problems;
+- a copied Integrity finding for file-check problems.
 
-### High CPU Usage
+Do not include passwords, scrobbling tokens, pairing links, Local API keys, or private library paths unless you deliberately redact them.
 
-**Problem:** CPU usage is very high, fans spin up.
-
-**Try this:**
-
-1. **Turn off visualizer**
-   - It's GPU/CPU intensive
-   - Settings > Visualizer > Disable
-
-2. **Turn off spectrum analyzer**
-   - Also uses significant resources
-
-3. **Wait for library scan to finish**
-   - Scanning uses CPU
-   - It'll calm down when done
-
-4. **Check DSP settings**
-   - Heavy EQ or resampling uses CPU
-   - Disable if not needed
-
----
-
-## Visual Problems
-
-### Waveform Not Showing
-
-**Problem:** Track waveform is blank or stuck loading.
-
-**Try this:**
-
-1. **Wait a bit**
-   - Long files take time to analyze
-
-2. **Try a different file**
-   - See if it's file-specific or all files
-
-3. **Restart Astra**
-   - Clears any stuck processing
-
-### Visualizer Issues
-
-**Problem:** Visualizer is frozen, glitching, or blank.
-
-**Try this:**
-
-1. **Toggle it off and on**
-   - Settings > Visualizer > Disable
-   - Wait a few seconds, then re-enable
-
-2. **Try a different preset**
-   - Some may be more GPU-intensive
-   - Settings > Visualizer > Preset
-
-3. **Update graphics drivers**
-   - Old drivers may cause rendering issues
-
-4. **Restart Astra**
-   - Fresh start often fixes GPU state issues
-
-If this still doesn't work, there is a possibility that your install is corrupt, please reinstall Astra if this is the case. Your data will not be lost.
-
----
-
-## Settings & Configuration
-
-### Settings Not Saving
-
-**Problem:** Changed a setting but it reverts after restarting.
-
-**Try this:**
-
-1. **Close Astra properly**
-   - Use File > Quit (not just close button)
-   - Ensures settings are saved to disk
-
-2. **Check only one instance is running**
-   - Multiple instances can conflict
-   - Check Task Manager / Activity Monitor
-
-3. **Check file permissions**
-   - Astra needs write access to its config folder
-   - Location varies by OS (usually in user app data)
-
-### Keyboard Shortcuts Not Working
-
-**Problem:** Hotkeys don't do anything.
-
-**Try this:**
-
-1. **Make sure focus is on Astra**
-   - Click the main window (not a text input)
-   - Some shortcuts only work with main window focus
-
-2. **Check for OS conflicts**
-   - Your OS may be intercepting the shortcut
-   - Try a different key combination
-
-3. **Restart Astra**
-   - Resets keyboard handling
-
----
-
-## General Troubleshooting
-
-### First Steps for Any Issue
-
-1. **Restart Astra** - Usually fixes most issues
-2. **Update to latest version** - Check Settings > Update or download from official site
-3. **Try with default settings** - Disable custom themes, plugins, etc.
-There are reset buttons at the bottom of settings, this may be helpful for troubleshooting.
-
-### If That Doesn't Work
-
-**Check the developer console:**
-- Windows/Linux: Ctrl+Shift+I
-- Mac: Cmd+Option+I
-- Look for red error messages
-- Note any errors when reporting bugs
-
-**Try a clean restart:**
-- Quit Astra completely
-- Check Task Manager / Activity Monitor to confirm it's closed
-- Start it again
-
-### Still Stuck?
-
-Check the community first and see if someone has the same issue
-
-**Report a bug with:**
-- Astra version (Shown at the top of Astra, and in Settings > Update)
-- Operating system and version
-- What you were doing when the issue happened
-- Steps to reproduce the problem
-- Any error messages from the console
-- Screenshots if it's a visual issue
-
-The more details you provide, the easier it is to fix!
-
----
-
-## OS-Specific Notes
-
-**Windows:**
-- Make sure Windows Audio service is running
-- Disable audio enhancements (Sound settings > Properties > Enhancements tab)
-- Update audio drivers from manufacturer (not Windows Update)
-
-**Mac:**
-- Grant file access permissions if asked
-- Check System Preferences > Security & Privacy
-- If audio is broken, try: `sudo killall coreaudiod` in Terminal
-
-**Linux:**
-- Check audio backend (PulseAudio, PipeWire, JACK)
-- Make sure you're in the `audio` group: `groups $USER`
-- Restart audio: `pulseaudio -k && pulseaudio --start`
+Report issues at the [Astra GitHub repository](https://github.com/Boof2015/astra/issues) or ask in the [Astra Discord](https://discord.gg/hsKK8Kr9Nj).

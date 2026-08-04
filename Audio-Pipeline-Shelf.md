@@ -1,98 +1,122 @@
 # Audio Pipeline Shelf
 
-The **Audio Pipeline Shelf** displays the real-time audio signal chain from source to output. It shows every processing stage your audio passes through.
+The Audio Pipeline Shelf shows the signal path Astra is using for the current track. It is a live explanation of the result, not a list of every feature Astra could enable.
 
-**Toggle it** with the **up-arrow button** on the left side of the transport bar.
+Open it with the upward shelf button on the left side of the transport bar. Start playback first; the shelf is empty when no track is loaded.
 
-## What It Shows
+## How to read it
 
-The shelf displays a visual flow diagram with arrows (→) connecting each processing stage:
+Read the cards from left to right. **Source**, **Decoder**, and **Output** normally appear for every track. Processing cards appear only when that stage is active.
 
+A short pipeline is not automatically better than a longer one. The useful question is whether each visible stage matches what you intended.
+
+## Source
+
+Source summarizes the file presented to playback.
+
+- Lossless files show format, bit depth, and sample rate, such as `FLAC 24/96.0`.
+- Lossy files show format and bitrate when known, such as `MP3 320k`.
+
+This describes the source file, not the final wire format sent to the device.
+
+## Decoder
+
+The Decoder card shows the active playback path:
+
+- **Web Audio API** for Standard playback;
+- **FFmpeg PCM** for compatible native bit-perfect playback.
+
+Seeing FFmpeg PCM does not by itself prove exclusive output succeeded. Confirm the **Bit-perfect active** status under Audio Output or the corresponding output indicator.
+
+## Resampler
+
+The Resampler card appears in Standard mode when the track sample rate and active output context differ, for example `96.0 → 48.0 kHz`.
+
+Resampling is normal in a shared audio system and is not automatically audible degradation. If native-rate delivery is important for a particular setup, align the device's shared rate or use a verified compatible bit-perfect path.
+
+## Routing
+
+Routing appears when a manual multichannel map is active. Its channel counts show the source-to-output transformation, such as `6ch → 8ch`.
+
+Automatic stereo downmix does not always need a separate Routing card. Use the Channel Routing panel's Input, Render, and Output cards for the full channel picture.
+
+## Upmix
+
+Upmix appears when a stereo source is actively using Ambient Upmix on a device or virtual layout with more than two channels.
+
+If you expected strict stereo, turn Ambient Upmix off. If you enabled it but the card is absent, confirm that the source is actually stereo, multichannel output is available, and Standard playback is active.
+
+## Spatial
+
+Spatial appears when Binaural mode is selected and the Astra Spatial Engine is ready. It means the virtual-speaker room is being rendered to stereo headphones.
+
+If Binaural is selected but this card is absent, check the renderer status under Channel Routing. Astra may have fallen back to Direct because the renderer cannot run at the active sample rate.
+
+## Normalization or ReplayGain
+
+This card shows the gain Astra applies for loudness matching.
+
+- **ReplayGain** means a selected ReplayGain tag supplied the value.
+- **Normalization** means Astra used its loudness analysis and target.
+- A positive value raises level; a negative value lowers it.
+- A `~` prefix means the displayed value is approximate while analysis is incomplete.
+
+If the card is absent, normalization is off, the current playback path bypasses it, or there is no active track result yet.
+
+## EQ
+
+EQ appears while the equalizer is enabled and reports the number of active bands. The card confirms that the EQ stage is in the path; it does not summarize the curve or preamp.
+
+Open the [Equalizer](Equalizer) to inspect the actual response.
+
+## Delay Comp.
+
+Delay Compensation appears when the selected output profile applies a positive effective delay. The value is the delay currently added to playback.
+
+If you expected a calibrated delay but do not see it, confirm Compensation is enabled, the intended device profile is active, and Standard playback is selected. See [Output Delay and Calibration](Output-Delay-and-Calibration).
+
+## Output
+
+Output shows the selected device and active sample rate. In bit-perfect playback, it uses the verified native wire format when available; in Standard playback, it shows the shared audio context rate.
+
+Compare Source and Output to see whether the sample rate changed, but use the Resampler and Native Status information to interpret why.
+
+## Example paths
+
+An ordinary normalized headphone session might show:
+
+```text
+Source → Decoder → Normalization → EQ → Output
 ```
-Source → Decoder → [Resampler] → [Routing] → [Normalization] → [EQ] → [Delay Comp.] → Output
+
+A spatial Eclipsa session may show:
+
+```text
+Source → Decoder → Spatial → Output
 ```
 
-Stages in brackets **only appear when active**.
+A verified exclusive local file normally has a deliberately short path:
 
-## Pipeline Stages
+```text
+Source → Decoder → Output
+```
 
-### Source
-The original audio file format and specifications.
+The missing DSP cards in that last example are expected: bit-perfect mode bypasses them.
 
-**Lossless formats** (FLAC, WAV, ALAC, etc.):
-- Shows format, bit depth, and sample rate
-- Example: `FLAC 24/96.0`
+## Troubleshooting with the shelf
 
-**Lossy formats** (MP3, AAC, OGG, Opus):
-- Shows format and bitrate
-- Example: `MP3 320k`
+### The sound is louder or quieter than expected
 
-### Decoder
-Always shows **Web Audio API** (Electron's native audio decoder).
+Check for Normalization/ReplayGain and EQ. Then inspect the transport's normalization readout and EQ preamp.
 
-### Resampler
-**Only appears when the track sample rate differs from output sample rate.**
+### Surround or headphone spatial playback sounds wrong
 
-Shows the conversion:
-- Example: `96.0 → 48.0 kHz`
+Look for Upmix, Routing, and Spatial. Then open Channel Routing to verify the input layout, render mode, speaker positions, and output count.
 
-If sample rates match, this stage is skipped entirely.
+### A video is out of sync
 
-### Routing
-**Only appears when multichannel routing is active** (Settings > Audio Output > Channel Routing).
+Check the Delay Comp. value and confirm the active device profile.
 
-Shows channel conversion:
-- Example: `5ch → 2ch` (downmixing 5.1 to stereo)
-- Example: `2ch → 8ch` (upmixing stereo to 8 channels)
+### A file is not bit-perfect
 
-### Normalization
-**Only appears when normalization is enabled.**
-
-Shows the applied gain adjustment:
-- Example: `+2.3 dB` (boosting volume)
-- Example: `-1.8 dB` (reducing volume)
-- Example: `+0.0 dB` (no adjustment needed)
-
-Normalization balances loudness across tracks with different recording levels.
-
-### EQ
-**Only appears when the equalizer is enabled.**
-
-Shows the number of active EQ bands:
-- Example: `10 bands`
-
-### Delay Comp.
-**Only appears when output delay compensation is active** (Settings > Audio Output > Delay Compensation).
-
-Shows the applied delay:
-- Example: `120 ms`
-
-Delay compensation syncs audio with video or external hardware that introduces latency.
-
-### Output
-Always present. Shows the selected output device and sample rate.
-
-- Example: `System Default @ 48.0 kHz`
-- Example: `Focusrite Scarlett @ 96.0 kHz`
-
-## Why Use It?
-
-**Verify audio quality** - See if your high-res files are being resampled or processed.
-
-**Understand what's happening** - Every processing stage is visible. No hidden conversions.
-
-**Troubleshoot issues** - If audio sounds wrong, check the pipeline to see where processing is applied.
-
-**Check normalization** - See how much gain is being applied to match loudness across tracks.
-
-**Monitor multichannel routing** - Verify your surround sound or custom routing is active.
-
-## Tips
-
-**No resampler is best** - If you see a resampler stage, your audio is being converted. Match your output sample rate to your music library for bit-perfect playback (Settings > Audio Output).
-
-**Minimal pipeline = less processing** - Fewer stages means less CPU usage and less potential for artifacts. Disable stages you don't need.
-
-**FLAC 24/96 resampled to 48 kHz?** - Set your output device to 96 kHz (or 192 kHz) to avoid resampling high-res files.
-
-**The shelf updates in real-time** - Change settings (EQ, routing, etc.) and watch the pipeline update instantly.
+Do not infer from the short shelf alone. Open **Settings > Audio Output**, check that exclusive access and the native stream are active, compare the wire format with the source, and read any format-failure dialog.

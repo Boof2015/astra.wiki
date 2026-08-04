@@ -1,109 +1,162 @@
 # Visualizers
 
-Astra includes three real-time audio visualizers: **Spectrum Analyzer**, **Oscilloscope**, and **Vectorscope**. These are displayed in the **Analyzer Deck** at the top of the application.
+Astra includes seven real-time visualizers, called **scopes**, in the analyzer rack at the top of the main window. Each scope shows a different part of the signal: frequency balance, waveform shape, stereo width, loudness, or change over time.
 
-They look cool. That's the main reason they're here.
+The scopes are for both listening and inspection. You do not need audio-engineering experience to use them, and none of their display settings change how your music sounds.
 
-## The Three Visualizers
+## The Analyzer Rack
 
-### Spectrum Analyzer
-Displays **frequency content** of your audio in real-time. Bass frequencies on the left, treble on the right (20 Hz - 20 kHz on a log scale).
+Click **EDIT** on the left side of the analyzer rack to customize it.
 
-Watch it pulse and bounce with your music. Bass drums and sub-bass light up the left side, cymbals and hi-hats spike on the right. The gradient fill makes it easy to see which frequencies dominate your mix.
+While editing, you can:
 
-**Also useful for:**
-- Guiding EQ adjustments (see which frequencies need boosting or cutting)
-- Comparing audio sources or formats
-- Identifying resonances or problem frequencies
+- Hover over a scope to show its controls.
+- Click a scope to keep its controls pinned.
+- Drag scopes to reorder them.
+- Drag the divider between scopes to change their relative widths.
+- Drag a scope into the stash to hide it, or drag a stashed scope back into the rack.
+- Drag the bottom edge of the rack to change its height. Double-click the resize handle to restore the default height.
+- Save the layout and scope settings as a profile.
 
-### Oscilloscope
-Displays the **audio waveform** over time.
+Each visible scope also has a pop-out button. A popped-out scope moves into its own window; use **Recall** in the analyzer rack to return it to the main window.
 
-**Pitch Lock Mode**:
-- **Enabled** (default) - Locks the display to the fundamental pitch of the audio, creating a stable waveform.
-- **Disabled** (Free-Run) - Scrolls continuously without pitch locking.
+The master visualizer switch is under **Settings > Analyzer**. Turning it off pauses the analyzer to reduce background work without changing the rack layout.
 
-The mode is shown in the top-right corner: **PITCH-LOCK** or **FREE-RUN**.
+## Choosing a Scope
 
-**Also useful for:**
-- Spotting clipping or distortion
-- Monitoring dynamics and transients
-- Checking overall loudness
+| Scope | What it shows | Useful when you want to see |
+| --- | --- | --- |
+| **Spectrum** | The strength of frequencies from bass to treble | Tonal balance, bass energy, harmonics, and changes across the frequency range |
+| **Oscilloscope** | A short, rapidly updating view of the waveform | Waveform shape, transients, clipping, and repeating tones |
+| **Vectorscope** | The relationship between the left and right channels | Stereo width, channel balance, and possible phase problems |
+| **Spectrogram** | A scrolling history of frequency content | How frequencies appear, move, and decay over time |
+| **VU Meter** | A slower, program-level view of signal level | Musical dynamics and the average movement of the left and right channels |
+| **LUFS Meter** | Perceived loudness rather than raw peak level | How loud the current material feels and how it compares with a loudness target |
+| **Waveform** | A continuously scrolling waveform history | The shape and relative level of the signal as the track progresses |
 
-### Vectorscope
-Displays **stereo correlation and phase**. Shows the relationship between left and right channels as geometric patterns.
+## Spectrum
 
-Mono tracks form a straight diagonal line. Stereo tracks create a blob. Wide stereo or spatial effects produce wild circular patterns.
+The Spectrum scope places low frequencies on the left and high frequencies on the right. Tall or bright areas indicate stronger energy in that part of the frequency range.
 
-**What you're seeing:**
-- **Straight diagonal line** - Mono signal
-- **Thick diagonal blob** - Typical stereo mix
-- **Horizontal/vertical spread** - Wide stereo or spatial effects
-- **Circular patterns** - Extreme stereo width, reverb, or phase effects
+### Spectrum Settings
 
-**Also useful for:**
-- Identifying phase issues
-- Verifying stereo width
+| Setting | What it changes |
+| --- | --- |
+| **Display** | **Curve** draws a continuous frequency shape. **Bars** divides the spectrum into separate columns. |
+| **FFT** | Controls frequency detail and processing cost. `1024` is light and responsive but shows less detail. `16384` shows the finest detail but is the heaviest option. The middle values balance the two. |
+| **Heat** | Adds a heatmap behind the live spectrum so recent frequency activity remains visible. |
+| **Side** | Shows a second curve for side information, making stereo-only content easier to distinguish. Available in Curve mode. |
+| **Heat Palette** | **Classic** uses a traditional heat scale. **Accent** builds the heatmap around Astra's current accent color. |
+| **Density** | Changes how many bars are drawn in Bars mode. Higher density produces more, narrower bars. |
+| **Gap** | Changes the space between bars. This is visual only. |
+| **Radius** | Rounds the corners of bars. This is visual only. |
+| **Peaks** | Leaves short peak markers above the bars so recent maximum levels are easier to follow. |
+| **Tilt** | Visually compensates for the natural downward slope of many music spectra. Raising it makes higher frequencies more prominent in the display. It does not apply EQ. |
+| **Heat Tilt** | Applies the same kind of visual compensation to the heatmap independently of the live spectrum. |
+| **Smoothing** | Higher values make the live spectrum steadier but slower to react. Lower values make it more immediate and more restless. |
+| **Heat Smoothing** | Controls how quickly the heatmap responds and settles without changing the live curve or bars. |
 
-## Settings
+Double-click a Spectrum slider to restore that setting's default value.
 
-Settings > Analyzer
+## Oscilloscope
 
-### FFT Size
-Controls the frequency resolution for the **Spectrum Analyzer**.
+The Oscilloscope draws the waveform from a short window of the current signal. Unlike the scrolling Waveform scope, it is designed to make the immediate shape of the signal easy to inspect.
 
-Options: **1024**, **2048**, **4096** (default), **8192**, **16384**
+### Oscilloscope Settings
 
-**Higher FFT = more detail**:
-- Better frequency resolution (can distinguish closer frequencies)
-- Shows finer harmonic detail
-- Slightly slower updates
+| Setting | What it changes |
+| --- | --- |
+| **Pitch** | When enabled, Astra attempts to align repeating cycles so tonal sounds appear stable instead of sliding across the scope. Disable it for a free-running view, which can be more natural for drums, noise, or irregular material. |
+| **Fill** | Fills the area beneath the waveform. This changes the presentation only. |
 
-**Lower FFT = faster response**:
-- Smoother, more fluid motion
-- Faster updates
-- Lower CPU usage
+Pitch lock works best when the signal has a clear repeating pitch. A busy mix or a sound without a stable pitch may still move around even when it is enabled.
 
-**Recommendation**: **4096** is the sweet spot for balanced detail and performance. Use **8192** or **16384** if you want to see fine frequency detail. Drop to **2048** or **1024** for snappier, more fluid motion.
+## Vectorscope
 
-The current FFT size is shown in the top-right of the Spectrum Analyzer display.
+The Vectorscope compares the left and right channels. A narrow, centered pattern usually means the channels are similar; a wider pattern indicates more stereo difference. In bipolar modes, strong activity on the opposite-phase side can warn that part of the mix may weaken when played in mono.
 
-### Pitch Lock
-Toggles the oscilloscope's pitch-locking behavior.
+### Vectorscope Modes
 
-**Enabled** - Waveform locks to the pitch of the music, creating a stable display. Best for tonal music (vocals, instruments with clear pitch).
+| Mode | What it emphasizes |
+| --- | --- |
+| **Lissajous** | A traditional direct plot of left against right. It is useful for seeing channel relationships and repeating stereo shapes without converting the display to mid/side form. |
+| **Polar (Uni)** | A compact, semicircular mid/side view focused on the positive, in-phase half of the signal. Its radial scaling makes quieter stereo detail easier to see. |
+| **Polar (Bi)** | The full circular Polar view, including the opposite-phase half of the signal. |
+| **Linear (Uni)** | A triangular mid/side view of the positive, in-phase half of the signal, with amplitude shown linearly. |
+| **Linear (Bi)** | The full diamond-shaped Linear view, including the opposite-phase half of the signal. |
 
-**Disabled** - Free-running oscilloscope that scrolls continuously. Better for drums, noise, or experimental music.
+Enable **RGB** to separate the display into colored frequency bands. This makes it easier to see whether the bass, midrange, or treble is responsible for a stereo pattern.
 
-### Visualizer
-Master on/off toggle for all three visualizers.
+## Spectrogram
 
-**Enabled** - Visualizers run in real-time (status shows **LIVE**)  
-**Disabled** - Visualizers pause to save CPU (status shows **PAUSED**)
+The Spectrogram adds time to a frequency display. New frequency information enters from one edge and older information moves across the scope, leaving a history of tones, percussion, harmonics, and decays.
 
-Turn this off if you need to conserve CPU resources or don't use the visualizers.
+### Spectrogram Settings
 
-## Performance
+| Setting | What it changes |
+| --- | --- |
+| **FFT** | Uses the same detail-versus-performance tradeoff as the Spectrum. Lower values are lighter and more responsive; higher values separate nearby frequencies more clearly. |
+| **Scale** | **Log** gives a familiar musical distribution across octaves. **Mel** uses a perceptual scale that follows how frequency spacing is commonly heard. **Linear** gives equal space to equal frequency ranges, which compresses the bass and devotes more room to the upper frequencies. |
+| **Mode** | **Classic** is the smoothest presentation. **Sharp** increases separation between details. **Sharper** gives the strongest definition but can make fine texture look busier. |
+| **Orient** | Chooses whether the history scrolls horizontally or vertically. |
+| **Speed** | Controls how quickly history moves through the scope. A slower speed keeps more time visible; a faster speed makes short changes easier to follow. |
+| **Tilt** | Visually raises or lowers frequency regions to produce a more balanced heat display. It does not change the audio. |
+| **Contrast** | Higher contrast separates strong and weak energy more aggressively. Lower contrast preserves more subtle shading. |
 
-The visualizers use **native C++ DSP code** for efficiency. Even with all three running at high FFT sizes, CPU usage is minimal (<2% on most systems).
+Double-click the Tilt or Contrast slider to restore its default value.
 
-If you experience performance issues:
-1. Lower the FFT size incrementally (4096 → 2048 → 1024)
-2. Disable the visualizers entirely
+## VU Meter
 
-## Grid Overlays
+The VU Meter reacts more slowly than a peak meter. It is intended to show the general program level and musical movement rather than every brief transient.
 
-All three visualizers include subtle grid overlays for reference:
-- **Spectrum**: Frequency markers (log scale) and dB levels
-- **Oscilloscope**: Amplitude reference lines
-- **Vectorscope**: Stereo correlation grid (center = mono)
+Choose **Bar** for a compact left/right display or **Needle** for a traditional analog-style meter. Bar mode can be horizontal or vertical; Needle mode chooses its own layout.
 
-## Color Customization
+The scale is calibrated so **0 VU** corresponds to approximately **-14 dBFS**. Brief movement above 0 VU is not automatically clipping; use the peak indications and other meters when checking digital headroom.
 
-The visualizer line color is tied to your **theme accent color** (Settings > Appearance). Change your accent color to customize the visualizer appearance.
+## LUFS Meter
 
-## Tips
+The LUFS Meter estimates perceived loudness. This is different from measuring the highest sample peak: two tracks can peak at the same level while one sounds substantially louder.
 
-**Match FFT to your preference** - Low FFT (1024-2048) gives smooth, flowing motion. High FFT (8192-16384) shows intricate detail but updates slower.
+The main LUFS bar shows short-term loudness, while the narrow left and right bars provide faster signal and peak activity. The reference line marks **-14 LUFS**, a common streaming-oriented comparison point. It is a reference, not a rule that your music must follow.
 
-**Use the Spectrum to guide EQ** - Play a reference track and see which frequencies are prominent. Compare to your own mixes to identify imbalances.
+The LUFS Meter currently has no extra controls in the scope editor.
+
+## Waveform
+
+The Waveform scope draws a continuous history of the signal. It is useful for seeing changes in density, dynamics, and channel shape over a longer span than the Oscilloscope.
+
+### Waveform Settings
+
+| Setting | What it changes |
+| --- | --- |
+| **Mono / Stereo** | Mono combines the signal into one trace. Stereo separates the left and right channels. |
+| **RGB** | Colors low, middle, and high frequency contributions separately. |
+| **Gain** | Changes the visual size of the waveform. It does not change playback volume. Raise it for quiet-looking material; lower it if the trace fills the scope. |
+| **Speed** | Controls how quickly the waveform moves. Lower values retain more history; higher values emphasize recent changes. |
+
+Double-click the Gain slider to restore 0 dB.
+
+## Profiles
+
+Analyzer profiles save all of the following together:
+
+- Which scopes are visible or stashed
+- Scope order and relative width
+- The settings for each scope
+
+Built-in profiles can be selected and modified, but cannot be overwritten. Use **Save As** to create your own version. User profiles can be saved, reverted, or deleted from the editor.
+
+The **Edited** badge means the current rack differs from the selected profile. Choose **Save** to update a user profile or **Revert** to discard the unsaved changes.
+
+## Performance and Troubleshooting
+
+If the analyzer makes Astra feel heavy:
+
+1. Reduce the FFT size used by Spectrum and Spectrogram.
+2. Stash scopes you do not currently need.
+3. Reduce the analyzer rack size.
+4. Turn off the visualizer under **Settings > Analyzer** when you want it fully paused.
+
+If a scope displays **Native DSP unavailable**, the native analysis module is missing or failed to load. Reinstalling an official Astra build usually restores it. Community package maintainers need to include Astra's native module for the complete analyzer to be available.
+
+If a scope is missing from the rack, open **EDIT** and check the stash before resetting analyzer settings.

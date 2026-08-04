@@ -1,97 +1,70 @@
 # Playlist Import
 
-Astra can import playlists from `.csv`, `.m3u`, `.m3u8`, `.xspf`, `.wpl`, and `.asx` files. CSV imports work best when each row includes a track path and optional metadata that can be used as a fallback match.
+Astra can turn an existing playlist file into a standard Astra playlist. It first tries to find each entry by path, then uses metadata when that can identify exactly one library track.
 
-## Importing a Playlist
+## Supported formats
 
-Home > Import Playlist or Playlists > Import
+- `.csv`
+- `.m3u` and `.m3u8`
+- `.xspf`
+- `.wpl`
+- `.asx`
+- `.xml` containing XSPF, WPL, or ASX data
 
-Choose the playlist file from disk. Astra creates a new playlist using the file name, then imports the entries it can match to tracks in your library.
+## Import a file
 
-## Recommended CSV Format
+Select **Import Playlist** from Home or the Playlists browser and choose the file. Astra names the new playlist after the file and reports how many entries were imported, preserved as missing, ambiguous, unsupported, or unmatched.
 
-Use a header row with `path`, `title`, `artist`, and `album` columns.
+Import does not copy audio files. The matching tracks must already be in an enabled local or remote library source.
+
+## How matching works
+
+Astra tries these routes in order:
+
+1. the entry's path or file URL;
+2. title, artist, and album;
+3. title and artist;
+4. title alone.
+
+A metadata fallback is accepted only when it identifies one track. If two tracks could be the answer, Astra reports the entry as ambiguous rather than guessing.
+
+Relative paths are resolved from the folder containing the playlist file. Absolute local paths and `file://` URLs are supported. This makes a playlist with paths relative to a nearby music folder the most portable option.
+
+## Missing and skipped entries
+
+An unmatched entry that contains a usable path is preserved as a **Missing** row. If you later restore or scan the file, Astra may reconnect it automatically. You can also choose the row's change-file action and associate it with an indexed track yourself.
+
+An entry with neither a usable path nor an unambiguous metadata match cannot be preserved reliably and is skipped. The import summary tells you when that happens.
+
+## Importing CSV
+
+For CSV, use a header row containing `path`, with `title`, `artist`, and `album` as optional fallback metadata:
 
 ```csv
 path,title,artist,album
-/Users/me/Music/Artist/Album/01 Song.flac,Song Title,Artist Name,Album Name
+Music/Artist/Album/01 Song.flac,Song Title,Artist Name,Album Name
 Music/Artist/Album/02 Another Song.flac,Another Song,Artist Name,Album Name
 ```
 
-`path` is the most important column. `title`, `artist`, and `album` are optional, but they help Astra match an entry if the path no longer points to the same file.
+Astra recognizes these case-insensitive header names; spaces in the header are ignored:
 
-## Supported CSV Columns
-
-Astra recognizes these column names:
-
-| Field | Accepted column names |
+| Meaning | Accepted names |
 | --- | --- |
 | Path | `path`, `file`, `filepath`, `location`, `url`, `uri`, `src` |
 | Title | `title`, `track`, `tracktitle` |
 | Artist | `artist`, `creator`, `author` |
 | Album | `album` |
 
-Header names are case-insensitive and spaces are ignored. For example, `File Path`, `filepath`, and `FILEPATH` are treated the same.
+If no recognized header is present, Astra treats the first column as a path and begins with the first row. Standard quoted CSV fields, commas inside quotes, doubled quote characters, and a UTF-8 byte-order mark are supported.
 
-If Astra does not recognize a header row, it treats the first column as the path field and imports from the first row.
+## Making portable playlists
 
-## CSV Parsing Rules
+Keep the playlist in or near its music folder and use relative paths. If the whole folder is moved to another computer, those relationships can remain valid even though the absolute drive or user folder changed.
 
-- CSV files are comma-delimited.
-- Quoted fields are supported.
-- Escaped quotes inside quoted fields use doubled quotes, such as `""`.
-- Blank rows are ignored.
-- A UTF-8 byte order mark is ignored if present.
+Metadata columns are still worth including. They give Astra a safe fallback after a path changes, as long as the metadata match is unique.
 
-Example with quoted fields:
+## After importing
 
-```csv
-file,title,artist,album
-"Music/Artist/Album/01, Song.flac","Song, Part 1","Artist Name","Album Name"
-"Music/Artist/Album/02 ""Quoted"" Song.flac","Quoted Song","Artist Name","Album Name"
-```
+Open the new playlist and check any **Missing** count in its header. You can play all available entries immediately, repair missing rows, reorder the playlist, choose a cover, rename it, or export it as M3U/M3U8.
 
-## Path Handling
-
-Astra first tries to match entries by path.
-
-- Relative paths are resolved relative to the playlist file location.
-- Absolute paths are supported.
-- `file://` URLs are supported.
-- Plain local paths with percent-encoded characters may be decoded for matching.
-- Windows absolute paths are preserved when importing on non-Windows systems.
-
-For portable playlist files, keep the CSV next to the music folder and use relative paths:
-
-```csv
-path,title,artist,album
-Music/Artist/Album/01 Song.flac,Song Title,Artist Name,Album Name
-```
-
-## Metadata Fallback
-
-If a path does not match a library track, Astra tries to match by metadata:
-
-1. Title, artist, and album
-2. Title and artist
-3. Title only
-
-A metadata match must identify one library track. If the metadata points to multiple possible tracks, the entry is treated as ambiguous and is not imported by metadata.
-
-## Unmatched Entries
-
-Rows with an unmatched path are preserved as missing playlist entries. They still appear in the playlist as missing tracks and can be recovered later if the matching files are added to the library.
-
-Rows without a usable path can still import through metadata fallback. If metadata-only rows cannot be matched, they are skipped.
-
-## Other Supported Playlist Formats
-
-Astra also supports common playlist formats:
-
-- `.m3u` and `.m3u8`
-- `.xspf`
-- `.wpl`
-- `.asx`
-- `.xml` files that contain XSPF, WPL, or ASX playlist data
-
-For all formats, Astra imports tracks that can be matched to the local library and reports entries that were missing, ambiguous, unsupported, or unmatched.
+See [Playlists](Playlists) for playlist management.

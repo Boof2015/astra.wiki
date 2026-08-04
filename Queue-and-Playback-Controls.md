@@ -1,113 +1,133 @@
-# Queue & Playback Controls
+# Queue and Playback Controls
 
-Astra's queue system manages playback order with shuffle, repeat, and drag-and-drop reordering.
+Astra builds a queue whenever you play a track, album, artist, playlist, or other collection. The queue records where playback came from, what is playing now, what will play next, and what played earlier.
 
-## Queue Panel
+## The transport bar
 
-**Toggle with the queue button** in the transport bar (stacked with the info button on the right side).
+The transport bar remains available throughout Astra. It includes:
 
-The queue displays three sections:
+- the current track and its favorite button;
+- shuffle, previous, play/pause, next, and repeat;
+- the seekable waveform and volume control;
+- shortcuts to the mini player, lyrics, equalizer, queue, and track information;
+- a readout for file format, bit depth, sample rate, and normalization.
 
-### Now Playing
-The currently playing track. Non-interactive.
+Some controls are unavailable while this computer is acting as a Parallax receiver or while Astra is changing playback modes. See [Parallax](Parallax) and [Audio Output and Bit-Perfect Playback](Audio-Output-and-Bit-Perfect-Playback).
 
-### Up Next
-Tracks queued for playback. Shows **(Shuffled)** badge when shuffle is enabled.
+## Opening the queue
 
-- **Click a track** to jump to it
-- **Drag-and-drop** to reorder
-- **X button** to remove from queue
+Select the queue button near the right side of the transport bar. The panel has three sections:
 
-### Previously Played
-Tracks you've already heard in this session. Non-interactive, just for reference.
+| Section | What it means |
+| --- | --- |
+| **Now Playing** | The track currently loaded. |
+| **Up Next** | Tracks that Astra will play next. A **Shuffled** label appears when shuffle is active. |
+| **Previously Played** | Playback history for the current queue. |
 
-## Adding Tracks to Queue
+In **Up Next**, select a track to play it immediately, drag tracks to change their order, or use the remove button to take one out. Tracks marked **Queued by you** were added manually rather than inherited from the album, playlist, or other playback context.
 
-- **Play a track** - Replaces the queue with the current context (album, playlist, etc.)
-- **Add to Queue** - Adds to the end of the queue
-- **Play Next** - Inserts after the current track
+The clear button removes both upcoming tracks and the visible queue history.
 
-## Playback Controls
+## Now Playing information
 
-### Play/Pause
-**Spacebar** or click the play button.
+Select the information button below Queue to open the Now Playing sidebar. Its **Info** tab shows artwork, linked artist and album names, year, genre, track number, codec, bit depth, sample rate, bitrate, channel count, and the current file or source path when available. **Show in Folder** reveals a local file.
 
-Shows a loading spinner while decoding audio.
+The **Lyrics** tab provides an expanded lyric view with refresh, line seeking, and a **Recenter** action after you scroll away from the active line. The Signal icon creates a shareable [Astra Signal](Astra-Signal) for the current track.
 
-### Skip Previous/Next
-**Previous** - Restarts the current track if you're more than 3 seconds in. Otherwise, skips to the previous track.
+## Playing a collection
 
-**Next** - Advances to the next track in queue.
+Selecting **Play** on a collection starts from that album, artist, playlist, or view. Selecting an individual track starts there and continues through the surrounding collection.
 
-### Shuffle
-**Off** (default) - Plays tracks in sequential order.
+Manually queued tracks are kept when you start a different collection. This lets you choose what should interrupt or follow whatever you browse next. Use the clear button if you want a completely fresh queue.
 
-**On** - Generates a randomized playback order. The current track stays first, then the rest of the queue is shuffled. When you reach the end, a new shuffle order is generated (if Repeat All is on).
+## Open audio files from the file manager
 
-**Note**: The original queue order is preserved. Disabling shuffle returns to sequential playback.
+Installed builds register Astra as a viewer for common audio formats. Using **Open with Astra** in Finder, File Explorer, or a Linux file manager starts the first selected file and queues the rest of the selection.
 
-### Repeat
-Cycles through three modes:
+A file opened this way can play without first being added to a mapped library folder. Astra reads its metadata for the current session, but treats it as external: the favorite control is unavailable and the listen is not written into library play counts or detailed history. Map and scan its folder when you want the track to become a normal library item.
 
-**None** - Play through the queue once, then stop.
+## Add to Queue and Play Next
 
-**All** - Loop the entire queue. When shuffle is on, generates a new shuffle order at the end of each cycle.
+Track rows and collection pages provide two related actions:
 
-**One** - Repeat the current track indefinitely.
+- **Add to Queue** appends the selection to the end of **Up Next**.
+- **Play Next** inserts it at the front of **Up Next**, immediately after the current track.
 
-The icon shows a **"1"** overlay when Repeat One is active.
+You can queue a single track or a whole collection. On collection pages, the main **Queue** button appends the collection; its smaller **Play Next** side opens on hover or keyboard focus. Right-clicking a collection also opens these queue actions.
 
-### Volume
-**Slider** - Drag to adjust volume (0-100%).
+You can also drag selected library tracks directly into the queue and place them at a specific position.
 
-**Mute button** - Click the speaker icon to mute/unmute.
+## Shuffle
 
-### Seek
-Click or drag the **waveform** to jump to any position in the track.
+Shuffle changes the visible **Up Next** order without discarding the underlying collection order. Turning shuffle off restores the unshuffled order for tracks that have not played yet.
 
-Time labels show **elapsed time** (left) and **remaining time** (right, with minus sign).
+If shuffle is already enabled when you press **Play** on a collection, Astra chooses a shuffled starting track instead of always beginning at the top.
 
-### Favorite
-**Heart icon** next to track info. Adds/removes the current track from Favorites.
+Manually reordering **Up Next** changes the order you will actually hear, including while shuffle is on.
 
-## Queue Management
+## Repeat
 
-**Clear Queue** - Button in the queue header. Removes all tracks.
+The repeat button cycles through:
 
-**Remove Track** - **X button** on individual tracks in "Up Next".
+| Mode | Behavior |
+| --- | --- |
+| **Off** | Playback stops after **Up Next** is exhausted. |
+| **All** | Astra rebuilds the remaining collection when it reaches the end. With shuffle enabled, the next pass is shuffled again. |
+| **One** | The current track repeats. The repeat icon shows a `1`. |
 
-**Reorder** - **Drag-and-drop** tracks in "Up Next". Works in both shuffle and sequential modes.
+## Previous and next
 
-## Gapless Playback
+**Next** advances to the first playable track in **Up Next**. Unavailable remote entries are skipped.
 
-Astra pre-buffers the next track for seamless transitions. No gaps between tracks when moving through the queue.
+**Previous** restarts the current track when playback is more than three seconds in. Press it again near the beginning to return to the previous queue entry.
 
-**Repeat One** disables pre-buffering (since the same track repeats).
+## Seek, volume, and mute
 
-## Keyboard Shortcuts
+Select or drag across the transport waveform to seek. The left time is elapsed; the right time is remaining.
 
-| Action | Shortcut |
-|--------|----------|
-| Play/Pause | **Spacebar** |
-| Next Track | **Shift + →** or **N** |
-| Previous Track | **Shift + ←** or **P** |
-| Seek Forward | **→** |
-| Seek Backward | **←** |
-| Volume Up | **↑** |
-| Volume Down | **↓** |
-| Mute | **M** |
-| Toggle Shuffle | **S** |
-| Toggle Repeat | **R** |
-| Jump to search | **/** |
-| Jump to currently playing track | **J** |
-| Global search | **CTRL + K** or **CMD + K** |
+Use the volume slider for Astra's playback level and the speaker button to mute. Volume changes in five-percent steps when you use the default keyboard controls.
 
-## Tips
+## Fullscreen and Mini Player
 
-**Shuffle + Repeat All for endless listening** - Astra re-shuffles at the end of each cycle, so you won't hear the same order twice.
+Select the current artwork in the transport bar to open Astra's fullscreen player. It keeps the main playback controls, seekable waveform, favorite and volume controls, format readout, an upcoming-track cue, an ambient spectrum backdrop, and an optional synchronized-lyrics focus. Press `L` to show or hide fullscreen lyrics and `Esc` to leave fullscreen.
 
-**Drag tracks in shuffle mode** - Reordering works even when shuffle is on. You're reordering the *shuffle playback order*, not the original queue.
+The Mini Player button opens a separate compact playback window. Resize it to change between its compact and expanded layouts, and use the pin button when it should stay above other windows. Its backdrop visualizer cycles through **Off**, **Oscilloscope**, and **Spectrum**; the same default can be selected under **Settings > Analyzer > Mini Player Visualizer**.
 
-**Previous button behavior** - If you're more than 3 seconds into a track, Previous restarts the track. Press it again to go back further.
+Closing the Mini Player closes only that window. Playback continues in the main Astra session.
 
-**Queue persists until cleared** - The queue stays intact across playback sessions until you explicitly clear it or load a new context.
+## Sleep Timer
+
+Open **Settings > Playback > Sleep Timer** to pause playback automatically after a countdown. Choose 15, 30, 45, or 60 minutes, or enter a whole number from 1 through 720 minutes.
+
+A track must already be loaded and either playing or paused before the timer can start. Starting another duration replaces the active timer. The status shows the remaining time and expected end time; **Cancel** removes it. When the timer expires, Astra pauses the current playback rather than clearing the queue.
+
+## Gapless playback
+
+Astra prepares the next compatible local track before the current one ends. That avoids a decoding pause between tracks and permits gapless album transitions.
+
+Gapless preparation does not apply to every situation. Repeat One, remote streams, an unavailable next track, or a playback-mode change can require a normal track load.
+
+## Default playback shortcuts
+
+These are the defaults. Every action can be reassigned under **Settings > Keybinds**.
+
+| Action | Default |
+| --- | --- |
+| Play or pause | `Space` |
+| Seek backward or forward 5 seconds | `Left Arrow` / `Right Arrow` |
+| Previous or next track | `Shift` + `Left Arrow` / `Shift` + `Right Arrow`, or `P` / `N` |
+| Volume down or up 5% | `Down Arrow` / `Up Arrow` |
+| Mute | `M` |
+| Shuffle | `S` |
+| Cycle repeat | `R` |
+| Jump to the playing track | `J` |
+
+See [Keyboard and Controller Controls](Keyboard-and-Controller-Controls) for customization, global shortcuts, mouse buttons, and controller support.
+
+When supported by the operating system, hardware media keys and system Now Playing controls can also play, pause, skip, and seek. Astra supplies the current title, artist, album, and artwork to that system surface.
+
+## When a queued track is unavailable
+
+A remote track may remain visible but become unavailable if its server is offline, its source was disabled, or the item was removed from that server. Astra skips unavailable upcoming tracks instead of stopping the whole queue.
+
+Reconnect or sync the source under **Settings > Library**. If the item no longer exists, remove it from the queue or repair the source playlist. See [Remote Libraries](Remote-Libraries).
