@@ -39,6 +39,23 @@ If a Discord cover is wrong while Astra's own artwork is correct, reset the sepa
 
 For exclusive output failures, use the format dialog and **Copy Native Audio Report** rather than assuming silence is bit-perfect playback. See [Audio Output and Bit-Perfect Playback](Audio-Output-and-Bit-Perfect-Playback).
 
+## Other applications become very quiet while Astra is playing
+
+If other applications become significantly quieter while Astra is playing audio, and their volume returns to normal after playback stops, Windows may be applying **communications audio ducking**.
+
+This is a Windows setting and is not caused by Astra changing the volume of other applications.
+
+To disable it:
+
+1. Open **Settings**
+2. Go to **System → Sound**
+3. Scroll down and select **More sound settings**
+4. Open the **Communications** tab
+5. Under **When Windows detects communications activity**, select **Do nothing**
+6. Click **Apply**
+
+Windows can automatically reduce the volume of other applications when it believes communications audio is active.
+
 ## Exclusive or bit-perfect playback fails
 
 Exclusive playback deliberately refuses an incompatible format instead of silently resampling or falling back.
