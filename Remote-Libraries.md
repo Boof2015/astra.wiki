@@ -46,6 +46,7 @@ If a remote track is unavailable, Astra keeps the entry visible rather than quie
 ## Troubleshooting
 
 - **Connection test fails:** verify the full URL, sign-in details, server availability, and any reverse-proxy path. Try the manual server-type choice if auto-detection cannot identify it.
+- **Secure credential storage is unavailable:** Astra cannot reach the operating system's keychain or keyring to protect the password. See [Troubleshooting](Troubleshooting#a-remote-library-says-secure-credential-storage-is-unavailable), including the Linux launch flag for Hyprland and similar sessions.
 - **It works in a browser but not Astra:** confirm the URL is reachable from the Astra computer and that its TLS certificate is trusted by the operating system.
 - **Sync has an error:** read the source card's current error, then use **Sync** after correcting the connection.
 - **New server music is missing:** run **Sync**; Astra cannot show server changes it has not indexed yet.

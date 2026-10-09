@@ -25,19 +25,27 @@ The Scope Rail Activity Indicator replaces the normal rail dot with a 5×5 anima
 
 Its continuing states include:
 
-| State | Meaning |
-|---|---|
-| Idle | No current playback or background work |
-| Playing / Paused | Current playback state |
-| Loading track | Fetching or decoding the next file |
-| Library scan | Indexing local files |
-| Remote streaming | Buffering audio from a remote source |
-| Remote sync | Synchronizing a Subsonic or Jellyfin source |
-| Integrity scan | Checking local library files |
-| Internet lookup | Fetching lyrics or other enabled lookup data |
-| Parallax connected | An active Parallax connection exists |
+| State | Pattern | Meaning |
+|---|---|---|
+| Idle | ![Idle](assets/indicators/idle.svg) | No current playback or background work |
+| Playing / Paused | ![Playing](assets/indicators/playing.svg) | Current playback state; Paused uses the Idle pattern |
+| Loading track | ![Loading track](assets/indicators/loading-track.svg) | Fetching or decoding the next file |
+| Library scan | ![Library scan](assets/indicators/library-scan.svg) | Indexing local files |
+| Remote streaming | ![Remote streaming](assets/indicators/remote-streaming.svg) | Buffering audio from a remote source |
+| Remote sync | ![Remote sync](assets/indicators/remote-sync.svg) | Synchronizing a Subsonic or Jellyfin source |
+| Integrity scan | ![Integrity scan](assets/indicators/integrity-scan.svg) | Checking local library files |
+| Internet lookup | ![Internet lookup](assets/indicators/lyrics-lookup.svg) | Fetching lyrics or other enabled lookup data |
+| Parallax connected | ![Parallax connected](assets/indicators/parallax-connected.svg) | An active Parallax connection exists |
 
-Short overlay animations can also report metadata being saved, an external companion connecting, or an item that needs attention. Because higher-priority work replaces lower-priority states, the indicator may change directly from one pattern to another during busy operations.
+Short overlay animations briefly replace the current state to report an event:
+
+| Overlay | Pattern | Meaning |
+|---|---|---|
+| Metadata saving | ![Metadata saving](assets/indicators/metadata-saving.svg) | Metadata is being saved |
+| External connected | ![External connected](assets/indicators/external-connected.svg) | An external companion has connected |
+| Attention | ![Attention](assets/indicators/attention.svg) | Something needs attention |
+
+Because higher-priority work replaces lower-priority states, the indicator may change directly from one pattern to another during busy operations.
 
 The indicator is informational. Open the relevant panel—Library, remote source, Integrity Check, or Parallax—for detailed progress and errors.
 

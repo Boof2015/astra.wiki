@@ -92,6 +92,18 @@ Read the error on its source card, then check the server URL, credentials, serve
 
 Metadata can remain indexed while the server is unreachable. Enable the source and sync again; this is why an item can appear in the library but still be unavailable for playback. See [Remote Libraries](Remote-Libraries#troubleshooting).
 
+## A remote library says secure credential storage is unavailable
+
+Astra shows "Secure credential storage is unavailable. Unlock your OS keychain and restart Astra, then retry." when it cannot reach the operating system's credential store. Jellyfin and Subsonic/Navidrome sources keep their passwords there, so Astra refuses to add or sync them rather than store the password unprotected.
+
+1. Unlock your keychain or keyring, quit Astra completely, and open it again.
+2. On Linux, confirm a Secret Service keyring such as GNOME Keyring (`gnome-keyring-daemon`) or KWallet is running and unlocked.
+3. If the keyring is running and unlocked but the error remains, quit Astra and start it from a terminal with `--password-store=gnome-libsecret`. On KDE, use `--password-store=kwallet6` instead.
+
+Step 3 is usually needed on window managers or sessions that do not identify as GNOME or KDE, such as Hyprland or Sway, and when Astra is started through a launcher such as rofi or UWSM. In those environments the keyring works, but Astra does not select it automatically.
+
+If the flag fixes it, add it to the `Exec` line of Astra's `.desktop` file so app launchers use it too. Edit a copy in `~/.local/share/applications/` rather than the packaged file, which an update can overwrite.
+
 ## Phone Remote cannot reach Astra
 
 - Put both devices on the same normal LAN; guest Wi-Fi and client isolation often block peers.
