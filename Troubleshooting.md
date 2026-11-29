@@ -56,6 +56,41 @@ To disable it:
 
 Windows can automatically reduce the volume of other applications when it believes communications audio is active.
 
+## Playback volume is extremely low on Linux
+
+On some Linux systems using PipeWire, Astra may play at an extremely low volume even when Astra and the system volume controls are set to 100%.
+
+This can occur when PipeWire's internal playback stream volume is incorrectly reduced, independently of the volume reported by the system mixer.
+
+To check and reset it:
+
+1. Start playing a track in Astra.
+2. Open a terminal and run:
+
+   ```bash
+   wpctl status
+   ```
+
+3. Under **Audio → Streams**, find Astra's playback stream (it may appear as `Chromium`) and note its ID.
+4. Inspect the stream's volume properties:
+
+   ```bash
+   pw-cli enum-params <stream-id> Props
+   ```
+
+5. Check the `volume` value. Normally, `1.0` represents full volume. If it is significantly lower (such as `0.003906`), the stream may be incorrectly attenuated.
+6. **Lower your output volume first**, then reset the stream volume:
+
+   ```bash
+   pw-cli set-param <stream-id> Props '{ volume: 1.0 }'
+   ```
+
+7. Restart Astra and check whether the volume remains normal.
+
+This issue has also been [reported in other Chromium/Electron applications](https://github.com/brave/brave-browser/issues/60323). If the volume drops again after restarting Astra, the underlying audio-stack issue may still be present.
+
+See [Astra issue #245](https://github.com/Boof2015/astra/issues/245).
+
 ## Exclusive or bit-perfect playback fails
 
 Exclusive playback deliberately refuses an incompatible format instead of silently resampling or falling back.
